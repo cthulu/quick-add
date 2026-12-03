@@ -20,6 +20,13 @@ class NattyDateParserService(
 
     private val nattySingleton = Parser(TimeZone.getTimeZone(zoneId))
 
+    // "last" or "previous" only count when attached to a date noun, so titles like
+    // "last call of the quarter" do not mark the whole input as a past reference.
+    private val deliberatelyPastPattern = Regex(
+        """\b(?:yesterday|(?:last|previous)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|month|year|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)|\d+\s+(?:day|week|month|year)s?\s+ago)\b""",
+        RegexOption.IGNORE_CASE
+    )
+
     override fun parse(input: String, now: ZonedDateTime): ParseResult {
         if (input.isBlank()) {
             return ParseResult(state = ParseState.NONE)
@@ -37,14 +44,8 @@ class NattyDateParserService(
             // Collect matched text from all date groups for better highlighting
             val allMatchedTexts = dateGroups.map { it.text.trim() }
             val combinedMatchedText = allMatchedTexts.joinToString(" ")
-            val timeOnly = isTimeOnlyPhrase(normalizedInput.text)
-            val ambiguousHour = containsAmbiguousHour(normalizedInput.text)
-            val explicitDate = containsExplicitDateReference(normalizedInput.text)
-            // A bare time may be embedded in a longer title (e.g. "lunch at 1pm"),
-            // so also detect it via the matched text, not just the whole input.
-            val bareTimeMatch = allMatchedTexts.any { isTimeOnlyPhrase(it) }
-            val preferFuture = !explicitDate && (timeOnly || ambiguousHour || bareTimeMatch)
-            
+            val canRollForward = !isDeliberatelyPastReference(normalizedInput.text)
+
             val matchedRanges = findAllMatchedRanges(input, allMatchedTexts, normalizedInput)
 
             // Extract start and end dates from the DateGroups
@@ -56,31 +57,25 @@ class NattyDateParserService(
 
             val (startTime, endTime, state) = when {
                 dates.size >= 2 -> {
-                    val start = preferAfternoonForAmbiguousHour(
-                        dateToZonedDateTime(dates[0]),
-                        normalizedInput.text
+                    val start = rollIntoFuture(
+                        preferAfternoonForAmbiguousHour(dateToZonedDateTime(dates[0]), normalizedInput.text),
+                        referenceNow,
+                        canRollForward
                     )
-                    val end = preferAfternoonForAmbiguousHour(
-                        dateToZonedDateTime(dates[1]),
-                        normalizedInput.text
+                    val end = rollIntoFuture(
+                        preferAfternoonForAmbiguousHour(dateToZonedDateTime(dates[1]), normalizedInput.text),
+                        referenceNow,
+                        canRollForward
                     )
-                    // Adjust endpoints independently. Do not normalize the interval as a
-                    // whole: explicit dates are authoritative, while bare overnight times
-                    // may legitimately resolve to different calendar days.
-                    Triple(
-                        adjustIfInPast(start, referenceNow, preferFuture),
-                        adjustIfInPast(end, referenceNow, preferFuture),
-                        ParseState.RESOLVED
-                    )
+                    Triple(start, keepEndAfterStart(end, start), ParseState.RESOLVED)
                 }
                 dates.size == 1 -> {
-                    val start = preferAfternoonForAmbiguousHour(
-                        dateToZonedDateTime(dates[0]),
-                        normalizedInput.text
+                    val start = rollIntoFuture(
+                        preferAfternoonForAmbiguousHour(dateToZonedDateTime(dates[0]), normalizedInput.text),
+                        referenceNow,
+                        canRollForward
                     )
-                    val adjustedStart = adjustIfInPast(start, referenceNow, preferFuture)
-                    val end = adjustedStart.plusHours(1)
-                    Triple(adjustedStart, end, ParseState.RESOLVED)
+                    Triple(start, start.plusHours(1), ParseState.RESOLVED)
                 }
                 else -> Triple(null, null, ParseState.PARTIAL)
             }
@@ -113,39 +108,49 @@ class NattyDateParserService(
     }
 
     /**
-     * If a bare time is in the past relative to 'now', adjust that endpoint to the next day.
-     * Explicit date references are never adjusted. For a bare overnight range, this is
-     * intentionally applied to each endpoint rather than to the range as a whole.
+     * Roll a resolved datetime into the future. Events must never be created in the past:
+     * a past time-of-day (bare "3pm", "tonight", "today") moves to the next day, while a
+     * past day-of-year (year-less dates like "jan 1" resolve to the current year) moves to
+     * the next calendar year, even if that is a year away.
+     *
+     * References the user deliberately pointed at the past are returned unchanged.
      */
-    private fun adjustIfInPast(
+    private fun rollIntoFuture(
         parsed: ZonedDateTime,
         now: ZonedDateTime,
-        adjustPastTime: Boolean
+        allowRoll: Boolean
     ): ZonedDateTime {
-        if (!adjustPastTime) return parsed
-        val timeOnCurrentDate = parsed.withYear(now.year)
-            .withMonth(now.monthValue)
-            .withDayOfMonth(now.dayOfMonth)
-        return if (timeOnCurrentDate.isBefore(now)) timeOnCurrentDate.plusDays(1) else timeOnCurrentDate
+        if (!allowRoll || !parsed.isBefore(now)) return parsed
+        return when {
+            parsed.toLocalDate() == now.toLocalDate() -> parsed.plusDays(1)
+            parsed.year == now.year -> {
+                var rolled = parsed
+                while (rolled.isBefore(now)) rolled = rolled.plusYears(1)
+                rolled
+            }
+            // A different calendar year was chosen by the user (e.g. "jan 1 2025"): keep it.
+            else -> parsed
+        }
     }
 
     /**
-     * Date references define their own day; only bare times are assumed to mean today.
+     * Keep a range coherent after the endpoints are rolled independently: if the end lands
+     * at or before the start (e.g. "10am to 3pm" whose start rolled to the next day),
+     * advance the end day by day until it is after the start. Ranges whose end is already
+     * after the start (like overnight "11pm to 1am") are left untouched.
      */
-    private fun containsExplicitDateReference(text: String): Boolean {
-        val dateReferencePattern = Regex(
-            """\b(?:yesterday|today|tomorrow|tonight|last|next|this|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?)\b""",
-            RegexOption.IGNORE_CASE
-        )
-        return dateReferencePattern.containsMatchIn(text)
+    private fun keepEndAfterStart(end: ZonedDateTime, start: ZonedDateTime): ZonedDateTime {
+        var kept = end
+        while (!kept.isAfter(start)) kept = kept.plusDays(1)
+        return kept
     }
 
-    private fun isTimeOnlyPhrase(text: String): Boolean {
-        if (containsExplicitDateReference(text)) return false
-        return Regex(
-            "^\\s*(?:from\\s+)?(?:at\\s+)?\\d{1,2}(?::\\d{2})?\\s*(?:am|pm|a|p)\\s*(?:(?:to|until)\\s+(?:at\\s+)?\\d{1,2}(?::\\d{2})?\\s*(?:am|pm|a|p))?\\s*$",
-            RegexOption.IGNORE_CASE
-        ).matches(text)
+    /**
+     * References that deliberately point at the past ("yesterday", "last Friday",
+     * "3 weeks ago") keep their parsed time, so users can still log past events.
+     */
+    private fun isDeliberatelyPastReference(text: String): Boolean {
+        return deliberatelyPastPattern.containsMatchIn(text)
     }
 
     private fun containsAmbiguousHour(text: String): Boolean {

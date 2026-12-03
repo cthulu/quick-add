@@ -88,10 +88,22 @@ State guidelines:
 - Parsed start time resolves correctly in local timezone.
 - App remains responsive while parsing.
 
+### Future-Only Event Policy
+
+Events must land in the future. Resolved datetimes that the parser anchored itself —
+year-less dates ("jan 1", "dec 31"), bare times ("3pm"), and relative words ("tonight",
+"today") — resolve against the current year/day, so when they land in the past the
+parser rolls them forward: a past time-of-day moves to the next day, a past
+day-of-year moves to the next calendar year, even if that is a year away.
+
+References the user deliberately pointed at the past ("yesterday", "last Friday",
+"3 weeks ago", or a different calendar year such as "jan 1 2025") are kept exactly
+where the user pointed, so past events can still be logged on purpose.
+
 ### Range Endpoint Policy
 
-Range endpoints are adjusted independently. Bare time endpoints may roll to the next
-day when they are already past relative to the parse reference time, which preserves
-overnight ranges such as `11pm to 1am`. Explicit date references remain authoritative
-for their endpoint. The parser must not shift or normalize an entire interval solely
-because its end is earlier than its start.
+Range endpoints are rolled independently under the future-only policy above, which
+preserves overnight ranges such as `11pm to 1am`. If an endpoint is then left at or
+before the start (e.g. `10am to 3pm` whose start rolled to the next day), the parser
+advances the end day by day until it is after the start. The parser must not shift or
+normalize an entire interval as a whole.

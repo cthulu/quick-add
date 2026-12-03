@@ -6,7 +6,8 @@ import junit.framework.TestCase.assertNull
 import junit.framework.TestCase.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.time.LocalDateTime
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -84,7 +85,7 @@ class NattyDateParserServiceTest {
 
         assertEquals(ParseState.RESOLVED, result.state)
         assertNotNull(result.start)
-        assertEquals(java.time.LocalDate.of(2026, 11, 7), result.start!!.toLocalDate())
+        assertEquals(LocalDate.of(2026, 11, 7), result.start!!.toLocalDate())
         assertEquals(13, result.start!!.hour)
     }
 
@@ -444,6 +445,192 @@ class NattyDateParserServiceTest {
         assertEquals(zone, result.start!!.zone)
         assertEquals(15, result.start!!.hour)
         assertEquals(nowInUtc.toInstant(), result.start!!.toInstant())
+    }
+
+    @Test
+    fun testYearlessDateInPastRollsToNextCalendarYear() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 12, 16, 17, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("jan 1 10am", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2026, 1, 1), result.start!!.toLocalDate())
+        assertEquals(10, result.start!!.hour)
+        assertTrue(result.start!!.isAfter(now))
+    }
+
+    @Test
+    fun testYearlessDateStillInFutureStaysOnSameYear() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 2, 10, 15, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("dec 31 5pm", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2025, 12, 31), result.start!!.toLocalDate())
+        assertEquals(17, result.start!!.hour)
+    }
+
+    @Test
+    fun testFullMonthNameInPastRollsToNextCalendarYear() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 12, 16, 17, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("march 5 3pm", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2026, 3, 5), result.start!!.toLocalDate())
+        assertEquals(15, result.start!!.hour)
+    }
+
+    @Test
+    fun testExplicitYearForCurrentYearStaysAsNattyResolved() {
+        // "jan 1 2025" in December 2025: Natty resolves it to 2026-01-01 (it rolls a
+        // current-year date forward like a year-less date). The parser keeps that
+        // resolution — the event stays in the future, never in the past.
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 12, 16, 17, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("jan 1 2025 10am", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2026, 1, 1), result.start!!.toLocalDate())
+        assertEquals(10, result.start!!.hour)
+        assertTrue(result.start!!.isAfter(now))
+    }
+
+    @Test
+    fun testExplicitPastYearStaysWhereTheUserPointed() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2026, 12, 16, 17, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("jan 1 2025 10am", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2025, 1, 1), result.start!!.toLocalDate())
+        assertEquals(10, result.start!!.hour)
+        assertTrue(result.start!!.isBefore(now))
+    }
+
+    @Test
+    fun testExplicitFutureYearStaysWhereTheUserPointed() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 12, 16, 17, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("jan 1 2027 10am", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2027, 1, 1), result.start!!.toLocalDate())
+        assertEquals(10, result.start!!.hour)
+    }
+
+    @Test
+    fun testTodayTimeInPastRollsToNextDay() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 6, 16, 17, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("today at 3pm", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2025, 6, 17), result.start!!.toLocalDate())
+        assertEquals(15, result.start!!.hour)
+    }
+
+    @Test
+    fun testTonightInPastRollsToTomorrow() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 6, 16, 23, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("tonight", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2025, 6, 17), result.start!!.toLocalDate())
+    }
+
+    @Test
+    fun testDeliberatelyPastReferenceStaysInPast() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 6, 16, 17, 0, 0, 0, zone) // a Monday
+
+        val result = fixedParser.parse("team lunch last friday at 3pm", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertNotNull(result.start)
+        assertTrue(result.start!!.isBefore(now))
+        assertEquals(DayOfWeek.FRIDAY, result.start!!.dayOfWeek)
+        assertEquals(15, result.start!!.hour)
+    }
+
+    @Test
+    fun testLeapDayClampSurvivesYearRoll() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2026, 12, 3, 15, 0, 0, 0, zone) // 2026 is not a leap year
+
+        val result = fixedParser.parse("feb 29 10am", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertNotNull(result.start)
+        assertEquals(2027, result.start!!.year)
+        assertEquals(10, result.start!!.hour)
+        assertTrue(result.start!!.isAfter(now))
+    }
+
+    @Test
+    fun testRangeEndFollowsStartToNextDay() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 6, 16, 11, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("10am to 3pm", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2025, 6, 17), result.start!!.toLocalDate())
+        assertEquals(10, result.start!!.hour)
+        assertEquals(result.start!!.toLocalDate(), result.end!!.toLocalDate())
+        assertEquals(15, result.end!!.hour)
+        assertTrue(result.end!!.isAfter(result.start))
+    }
+
+    @Test
+    fun testRangeStartingInPastMovesWholeRangeToTomorrow() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 6, 16, 17, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("1am to 11pm", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2025, 6, 17), result.start!!.toLocalDate())
+        assertEquals(1, result.start!!.hour)
+        assertEquals(LocalDate.of(2025, 6, 17), result.end!!.toLocalDate())
+        assertEquals(23, result.end!!.hour)
+    }
+
+    @Test
+    fun testYearlessDateRangeRollsBothEndpointsToNextYear() {
+        val zone = ZoneId.of("America/New_York")
+        val fixedParser = NattyDateParserService(InputNormalizer(), zone)
+        val now = ZonedDateTime.of(2025, 12, 16, 17, 0, 0, 0, zone)
+
+        val result = fixedParser.parse("jan 1 11pm to jan 2 1am", now)
+
+        assertEquals(ParseState.RESOLVED, result.state)
+        assertEquals(LocalDate.of(2026, 1, 1), result.start!!.toLocalDate())
+        assertEquals(23, result.start!!.hour)
+        assertEquals(LocalDate.of(2026, 1, 2), result.end!!.toLocalDate())
+        assertEquals(1, result.end!!.hour)
+        assertTrue(result.end!!.isAfter(result.start))
     }
 
     @Test
