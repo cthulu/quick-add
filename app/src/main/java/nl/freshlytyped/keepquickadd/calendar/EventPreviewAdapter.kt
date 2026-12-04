@@ -11,12 +11,15 @@ import androidx.recyclerview.widget.RecyclerView
 import nl.freshlytyped.keepquickadd.R
 import java.time.format.DateTimeFormatter
 
-class EventPreviewAdapter :
+class EventPreviewAdapter(
+    private val onEventClick: () -> Unit
+) :
     ListAdapter<CalendarEventItem, EventPreviewAdapter.EventViewHolder>(DIFF) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): EventViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.layout_event_preview_row, parent, false)
+        view.setOnClickListener { onEventClick() }
         return EventViewHolder(view)
     }
 

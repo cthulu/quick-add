@@ -58,6 +58,7 @@ class CalendarQuickAddActivity : AppCompatActivity() {
     private var currentDraft: CalendarEventDraft? = null
     private var previewCalendars: List<CalendarRepository.CalendarInfo> = emptyList()
     private var selectedCalendar: CalendarRepository.CalendarInfo? = null
+    private var previewDayStartMillis: Long? = null
 
     private var parseJob: Job? = null
     private var eventLookupJob: Job? = null
@@ -158,9 +159,10 @@ class CalendarQuickAddActivity : AppCompatActivity() {
     }
 
     private fun setupEventPreview() {
-        eventPreviewAdapter = EventPreviewAdapter()
+        eventPreviewAdapter = EventPreviewAdapter { openPreviewDayInCalendarApp() }
         binding.previewPanel.rvPreviewEvents.layoutManager = LinearLayoutManager(this)
         binding.previewPanel.rvPreviewEvents.adapter = eventPreviewAdapter
+        binding.previewPanel.root.setOnClickListener { openPreviewDayInCalendarApp() }
     }
 
     private fun scheduleEventLookup(input: String) {
@@ -206,12 +208,14 @@ class CalendarQuickAddActivity : AppCompatActivity() {
     }
 
     private fun showPreviewPanel(events: List<CalendarEventItem>, day: LocalDate) {
+        previewDayStartMillis = day.atStartOfDay(deviceZoneId).toInstant().toEpochMilli()
         binding.previewPanel.tvPreviewDay.text = day.format(DateTimeFormatter.ofPattern("EEEE, MMM d"))
         eventPreviewAdapter.submitList(events)
         binding.previewPanel.root.visibility = View.VISIBLE
     }
 
     private fun hidePreviewPanel() {
+        previewDayStartMillis = null
         if (binding.previewPanel.root.visibility == View.VISIBLE) {
             binding.previewPanel.root.visibility = View.GONE
             eventPreviewAdapter.submitList(emptyList())
@@ -283,15 +287,15 @@ class CalendarQuickAddActivity : AppCompatActivity() {
         }
     }
 
-    private fun confirmDismissIfNeeded() {
+    private fun confirmDismissIfNeeded(onDiscard: () -> Unit = { finish() }) {
         if (binding.etEventInput.text.toString().trim().isEmpty()) {
-            finish()
+            onDiscard()
             return
         }
 
         AlertDialog.Builder(this)
             .setMessage("Discard this event?")
-            .setPositiveButton("Discard") { _, _ -> finish() }
+            .setPositiveButton("Discard") { _, _ -> onDiscard() }
             .setNegativeButton("Cancel") { _, _ -> restoreInputFocus() }
             .setOnCancelListener { restoreInputFocus() }
             .show()
@@ -370,6 +374,17 @@ class CalendarQuickAddActivity : AppCompatActivity() {
         openCalendarEventDraft(draft)
     }
 
+    private fun openPreviewDayInCalendarApp() {
+        val dayStartMillis = previewDayStartMillis ?: return
+        confirmDismissIfNeeded {
+            val opened = startIntentSafely(
+                CalendarDayIntents.viewDayIntent(dayStartMillis),
+                "Cannot open calendar app"
+            )
+            if (opened) finish()
+        }
+    }
+
     private fun openCalendarEventDraft(draft: CalendarEventDraft) {
         val start = draft.parsedStart ?: return
         val end = draft.parsedEnd ?: start.plusHours(1)
@@ -400,12 +415,14 @@ class CalendarQuickAddActivity : AppCompatActivity() {
         )
     }
 
-    private fun startIntentSafely(intent: Intent, errorMessage: String) {
-        try {
+    private fun startIntentSafely(intent: Intent, errorMessage: String): Boolean {
+        return try {
             startActivity(intent)
+            true
         } catch (e: Exception) {
             Log.e("CalendarQuickAdd", errorMessage, e)
             Toast.makeText(this, errorMessage, Toast.LENGTH_SHORT).show()
+            false
         }
     }
 
