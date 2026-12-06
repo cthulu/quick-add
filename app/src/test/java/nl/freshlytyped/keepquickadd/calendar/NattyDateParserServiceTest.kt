@@ -8,8 +8,11 @@ import org.junit.Before
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 
 class NattyDateParserServiceTest {
 
@@ -735,5 +738,45 @@ class NattyDateParserServiceTest {
         assertEquals(ParseState.RESOLVED, result.state)
         assertNotNull(result.titleText)
         assertEquals("Doctor appointment", result.titleText)
+    }
+
+    @Test
+    fun testConcurrentParsesStayConsistent() {
+        // Overlapping parse pipelines are possible because cancelling a job does not
+        // interrupt a running parse; hammer the parser to guard the shared state.
+        val now = ZonedDateTime.of(LocalDateTime.of(2025, 6, 1, 9, 0), zoneId)
+        // Every input triggers a dotted-time normalization with offsets specific to
+        // that input, so a parse racing mid-normalization shows up as divergence.
+        val inputs = listOf(
+            "call mom at 7.30am",
+            "call dad at 8.45am tomorrow",
+            "call sis at 9.15pm",
+            "call doc at 10.30am friday"
+        )
+        val expected = inputs.map { input -> input to parser.parse(input, now) }.toMap()
+        expected.forEach { (input, result) ->
+            assertEquals("Sequential parse of '$input' should resolve", ParseState.RESOLVED, result.state)
+        }
+
+        val executor = Executors.newFixedThreadPool(16)
+        val outcomes: List<Pair<String, ParseResult>>
+        try {
+            val jobs: List<Callable<Pair<String, ParseResult>>> = inputs.flatMap { input ->
+                List(40) { Callable { input to parser.parse(input, now) } }
+            }
+            outcomes = executor.invokeAll(jobs).map { it.get() }
+        } finally {
+            executor.shutdown()
+        }
+
+        assertEquals(inputs.size * 40, outcomes.size)
+        outcomes.forEach { (input, result) ->
+            assertEquals(ParseState.RESOLVED, result.state)
+            assertEquals(
+                "Concurrent parse diverged from sequential baseline for '$input'",
+                expected[input],
+                result
+            )
+        }
     }
 }
