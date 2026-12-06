@@ -3,6 +3,7 @@ package nl.freshlytyped.keepquickadd.calendar
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.CalendarContract
 import android.text.Editable
 import android.util.Log
@@ -47,6 +48,10 @@ class CalendarQuickAddActivity : AppCompatActivity() {
         const val EVENT_LOOKUP_DEBOUNCE_MS = 300L
     }
 
+    // Latest parse result with the input it was produced from, so the day
+    // lookup can reuse it instead of parsing the same text again.
+    private data class ParseSnapshot(val input: String, val result: ParseResult)
+
     private val deviceZoneId = ZoneId.systemDefault()
 
     private lateinit var activityBinding: ActivityCalendarQuickAddBinding
@@ -60,10 +65,9 @@ class CalendarQuickAddActivity : AppCompatActivity() {
     private var selectedCalendar: CalendarRepository.CalendarInfo? = null
     private var previewDayStartMillis: Long? = null
 
-    private var parseJob: Job? = null
-    private var eventLookupJob: Job? = null
-    private var inputRevision = 0
-    private var lookupRevision = 0
+    private var parsePipelineJob: Job? = null
+    private var parseSnapshot: ParseSnapshot? = null
+    private var pipelineInput: String? = null
     private var permissionsRequested = false
     private var hasRequestedKeyboard = false
 
@@ -134,26 +138,45 @@ class CalendarQuickAddActivity : AppCompatActivity() {
             override fun afterTextChanged(editable: Editable?) {
                 currentDraft = null
                 val text = editable?.toString() ?: ""
-                scheduleParse(text)
-                scheduleEventLookup(text)
+                scheduleParsePipeline(text)
             }
         }
         binding.etEventInput.addTextChangedListener(textWatcher)
     }
 
-    private fun scheduleParse(input: String) {
-        parseJob?.cancel()
-        val revision = ++inputRevision
-        parseJob = lifecycleScope.launch {
+    private fun scheduleParsePipeline(input: String) {
+        parsePipelineJob?.cancel()
+        pipelineInput = input
+        parsePipelineJob = lifecycleScope.launch {
             delay(PARSE_DEBOUNCE_MS)
-
-            val parseResult = withContext(Dispatchers.Default) {
+            val pipelineStart = SystemClock.elapsedRealtime()
+            val result = withContext(Dispatchers.Default) {
                 parserService.parse(input, ZonedDateTime.now(deviceZoneId))
             }
+            if (pipelineInput != input) return@launch
 
-            if (revision == inputRevision && binding.etEventInput.text.toString() == input) {
-                applyHighlighting(input, parseResult)
-                updateCurrentDraft(input, parseResult)
+            val snapshot = ParseSnapshot(input, result)
+            parseSnapshot = snapshot
+            applyHighlighting(input, result)
+            updateCurrentDraft(input, result)
+
+            val elapsed = SystemClock.elapsedRealtime() - pipelineStart
+            delay((EVENT_LOOKUP_DEBOUNCE_MS - elapsed).coerceAtLeast(0L))
+            runEventLookup(snapshot)
+        }
+    }
+
+    private fun lookupWithLatestParse() {
+        val snapshot = parseSnapshot ?: return
+        lifecycleScope.launch {
+            // Text diverged from the snapshot without a new pipeline (shouldn't
+            // normally happen) — don't look up a stale day.
+            if (binding.etEventInput.text.toString() != snapshot.input) return@launch
+            try {
+                runEventLookup(snapshot)
+            } catch (e: Exception) {
+                Log.e("CalendarQuickAdd", "Event lookup failed", e)
+                hidePreviewPanel()
             }
         }
     }
@@ -165,45 +188,32 @@ class CalendarQuickAddActivity : AppCompatActivity() {
         binding.previewPanel.root.setOnClickListener { openPreviewDayInCalendarApp() }
     }
 
-    private fun scheduleEventLookup(input: String) {
-        eventLookupJob?.cancel()
-        val revision = ++lookupRevision
-        eventLookupJob = lifecycleScope.launch {
-            delay(EVENT_LOOKUP_DEBOUNCE_MS)
-            if (revision != lookupRevision) return@launch
+    private suspend fun runEventLookup(snapshot: ParseSnapshot) {
+        val result = snapshot.result
+        val start = result.start
+        val end = result.end
+        if (result.state != ParseState.RESOLVED || start == null || end == null) {
+            hidePreviewPanel()
+            return
+        }
 
-            val parseResult = withContext(Dispatchers.Default) {
-                parserService.parse(input, ZonedDateTime.now(deviceZoneId))
-            }
-            if (revision != lookupRevision) return@launch
+        val day = start.toLocalDate()
+        val dayStartMillis = day.atStartOfDay(deviceZoneId).toInstant().toEpochMilli()
+        val dayEndMillis = day.plusDays(1).atStartOfDay(deviceZoneId).toInstant().toEpochMilli()
 
-            val start = parseResult.start
-            val end = parseResult.end
-            if (parseResult.state != ParseState.RESOLVED || start == null || end == null) {
-                hidePreviewPanel()
-                return@launch
-            }
+        // Read-only shared calendars show up too, so the preview can warn about conflicts there.
+        val events = withContext(Dispatchers.Default) {
+            calendarRepository.findEventsOnDay(dayStartMillis, dayEndMillis, previewCalendars)
+        }
 
-            val day = start.toLocalDate()
-            val dayStartMillis = day.atStartOfDay(deviceZoneId).toInstant().toEpochMilli()
-            val dayEndMillis = day.plusDays(1).atStartOfDay(deviceZoneId).toInstant().toEpochMilli()
+        val selected = withContext(Dispatchers.Default) {
+            EventPreviewSelection.select(events, start, end, ZonedDateTime.now(deviceZoneId))
+        }
 
-            // Read-only shared calendars show up too, so the preview can warn about conflicts there.
-            val events = withContext(Dispatchers.Default) {
-                calendarRepository.findEventsOnDay(dayStartMillis, dayEndMillis, previewCalendars)
-            }
-
-            val selected = withContext(Dispatchers.Default) {
-                EventPreviewSelection.select(events, start, end, ZonedDateTime.now(deviceZoneId))
-            }
-
-            if (revision != lookupRevision) return@launch
-
-            if (selected.isEmpty()) {
-                hidePreviewPanel()
-            } else {
-                showPreviewPanel(selected, day)
-            }
+        if (selected.isEmpty()) {
+            hidePreviewPanel()
+        } else {
+            showPreviewPanel(selected, day)
         }
     }
 
@@ -346,8 +356,9 @@ class CalendarQuickAddActivity : AppCompatActivity() {
                 previewCalendars = calendars
                 selectedCalendar = calendarPreferences.selectCalendar(calendars)
 
-                // Calendars arrived after the first lookup ran with an empty set — re-run it.
-                scheduleEventLookup(binding.etEventInput.text.toString())
+                // Calendars arrived after the first lookup ran with an empty set — re-run it
+                // with the parse we already have.
+                lookupWithLatestParse()
             }
         }
     }
@@ -453,8 +464,7 @@ class CalendarQuickAddActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        parseJob?.cancel()
-        eventLookupJob?.cancel()
+        parsePipelineJob?.cancel()
         super.onDestroy()
     }
 }

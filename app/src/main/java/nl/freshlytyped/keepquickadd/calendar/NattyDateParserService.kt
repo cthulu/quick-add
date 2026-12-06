@@ -20,6 +20,11 @@ class NattyDateParserService(
 
     private val nattySingleton = Parser(TimeZone.getTimeZone(zoneId))
 
+    // Cancellation does not interrupt a running parse, so overlapping pipelines can invoke
+    // parse concurrently against the shared Parser singleton. Natty carries no locks and
+    // makes no thread-safety promise, so calls are serialized.
+    private val parseLock = Any()
+
     // "last" or "previous" only count when attached to a date noun, so titles like
     // "last call of the quarter" do not mark the whole input as a past reference.
     private val deliberatelyPastPattern = Regex(
@@ -27,7 +32,10 @@ class NattyDateParserService(
         RegexOption.IGNORE_CASE
     )
 
-    override fun parse(input: String, now: ZonedDateTime): ParseResult {
+    override fun parse(input: String, now: ZonedDateTime): ParseResult =
+        synchronized(parseLock) { parseInternal(input, now) }
+
+    private fun parseInternal(input: String, now: ZonedDateTime): ParseResult {
         if (input.isBlank()) {
             return ParseResult(state = ParseState.NONE)
         }
