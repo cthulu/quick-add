@@ -107,6 +107,8 @@ class CalendarQuickAddActivity : AppCompatActivity() {
         setupButtons()
         setupEventPreview()
 
+        binding.etEventInput.setOnKeyListener(BackspaceHighlightInterceptor(binding.etEventInput))
+
         binding.etEventInput.requestFocus()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
