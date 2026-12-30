@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Full-screen transparent container. The activity window fills the entire screen
-    (which is required for adjustResize to work — it shrinks this frame when the
-    keyboard appears, naturally pushing the card up). The card itself is gravity=bottom.
+    Full-screen transparent container. Edge-to-edge root padding keeps the
+    bottom-gravity card above the keyboard and navigation bar.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"

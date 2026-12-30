@@ -26,8 +26,7 @@ import nl.freshlytyped.keepquickadd.databinding.LayoutFloatingWidgetBinding
 
 /**
  * Full-screen transparent Activity that hosts the quick-add popup card at the bottom.
- * Using a full-height window is the only reliable way to get adjustResize to push
- * the popup above the keyboard on all Android versions including 15/16.
+ * Edge-to-edge window insets keep the card above the keyboard and navigation bar.
  */
 class QuickAddActivity : AppCompatActivity() {
 
@@ -49,15 +48,17 @@ class QuickAddActivity : AppCompatActivity() {
             return
         }
 
-        // Full-screen window — adjustResize can actually shrink it when the keyboard
-        // appears, which pushes the bottom-gravity popup card up naturally.
+        // Keep the full-screen window edge-to-edge. The root view applies IME and
+        // navigation-bar insets so the bottom-gravity card stays visible.
         window.setSoftInputMode(
             WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
         )
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
         activityBinding = ActivityQuickAddBinding.inflate(layoutInflater)
         setContentView(activityBinding.root)
+        applyWindowInsets()
 
         // Access the included layout's binding via the generated field on activityBinding.
         binding = activityBinding.popupCard
@@ -183,6 +184,24 @@ class QuickAddActivity : AppCompatActivity() {
 
     private fun restoreInputFocus() {
         showKeyboard()
+    }
+
+    private fun applyWindowInsets() {
+        val root = activityBinding.root
+        val initialPaddingBottom = root.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bottomInset = maxOf(
+                insets.getInsets(WindowInsetsCompat.Type.ime()).bottom,
+                insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            )
+            view.setPadding(
+                view.paddingLeft,
+                view.paddingTop,
+                view.paddingRight,
+                initialPaddingBottom + bottomInset
+            )
+            insets
+        }
     }
 
     private fun submitItem() {

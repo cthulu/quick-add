@@ -91,9 +91,11 @@ class CalendarQuickAddActivity : AppCompatActivity() {
             WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
         )
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
         activityBinding = ActivityCalendarQuickAddBinding.inflate(layoutInflater)
         setContentView(activityBinding.root)
+        applyWindowInsets()
 
         binding = activityBinding.popupCard
         activityBinding.dimOverlay.setOnClickListener { confirmDismissIfNeeded() }
@@ -335,6 +337,24 @@ class CalendarQuickAddActivity : AppCompatActivity() {
 
     private fun restoreInputFocus() {
         showKeyboard()
+    }
+
+    private fun applyWindowInsets() {
+        val root = activityBinding.root
+        val initialPaddingBottom = root.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bottomInset = maxOf(
+                insets.getInsets(WindowInsetsCompat.Type.ime()).bottom,
+                insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            )
+            view.setPadding(
+                view.paddingLeft,
+                view.paddingTop,
+                view.paddingRight,
+                initialPaddingBottom + bottomInset
+            )
+            insets
+        }
     }
 
     private fun requestCalendarPermissionsIfNeeded() {
