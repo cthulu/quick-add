@@ -10,4 +10,6 @@
     <string name="calendar_shortcut_label">Calendar Quick Add</string>
     <string name="calendar_shortcut_short_label">Add Event</string>
     <string name="calendar_shortcut_long_label">Quick Add to Calendar</string>
+    <string name="settings_shortcut_short_label">Settings</string>
+    <string name="settings_shortcut_long_label">App Settings</string>
 </resources>
