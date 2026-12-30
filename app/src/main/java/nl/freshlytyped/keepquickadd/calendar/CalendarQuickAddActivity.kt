@@ -26,12 +26,18 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import nl.freshlytyped.keepquickadd.AppFeatures
 import nl.freshlytyped.keepquickadd.AppSettings
+import nl.freshlytyped.keepquickadd.KeepFailureCategory
+import nl.freshlytyped.keepquickadd.KeepFailureMapper
+import nl.freshlytyped.keepquickadd.KeepRepository
 import nl.freshlytyped.keepquickadd.R
 import nl.freshlytyped.keepquickadd.SettingsActivity
 import nl.freshlytyped.keepquickadd.databinding.ActivityCalendarQuickAddBinding
@@ -60,6 +66,9 @@ class CalendarQuickAddActivity : AppCompatActivity() {
     private lateinit var calendarRepository: CalendarRepository
     private lateinit var calendarPreferences: CalendarPreferences
     private lateinit var appSettings: AppSettings
+    private lateinit var combinedQuickAddRouter: CombinedQuickAddRouter
+    private lateinit var keepRepository: KeepRepository
+    private val requestScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var currentDraft: CalendarEventDraft? = null
     private var previewCalendars: List<CalendarRepository.CalendarInfo> = emptyList()
     private var selectedCalendar: CalendarRepository.CalendarInfo? = null
@@ -104,6 +113,10 @@ class CalendarQuickAddActivity : AppCompatActivity() {
         calendarRepository = CalendarRepository(this)
         calendarPreferences = CalendarPreferences(this)
         appSettings = AppSettings(this)
+        if (AppFeatures.keepEnabled) {
+            combinedQuickAddRouter = CombinedQuickAddRouter(parserService, deviceZoneId)
+            keepRepository = KeepRepository(this)
+        }
 
         setupTextWatcher()
         setupButtons()
@@ -386,14 +399,26 @@ class CalendarQuickAddActivity : AppCompatActivity() {
     }
 
     private fun submitEvent() {
-        val draft = currentDraft
-        val rawInput = binding.etEventInput.text.toString().trim()
+        val rawInput = binding.etEventInput.text.toString()
 
-        if (rawInput.isEmpty()) {
+        if (rawInput.isBlank()) {
             Toast.makeText(this, "Please enter event details", Toast.LENGTH_SHORT).show()
             return
         }
 
+        if (AppFeatures.keepEnabled) {
+            parsePipelineJob?.cancel()
+            when (val submission = combinedQuickAddRouter.route(rawInput, currentDraft)) {
+                is CombinedQuickAddRouter.Submission.CalendarEvent ->
+                    openCalendarEventDraft(submission.draft)
+                is CombinedQuickAddRouter.Submission.KeepItem -> submitKeepItem(submission)
+                CombinedQuickAddRouter.Submission.InvalidTimeRange ->
+                    Toast.makeText(this, "End time must be after start time", Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+
+        val draft = currentDraft
         if (draft?.parseState != ParseState.RESOLVED) {
             Toast.makeText(this, "Please include a date/time", Toast.LENGTH_SHORT).show()
             return
@@ -405,6 +430,28 @@ class CalendarQuickAddActivity : AppCompatActivity() {
         }
 
         openCalendarEventDraft(draft)
+    }
+
+    private fun submitKeepItem(item: CombinedQuickAddRouter.Submission.KeepItem) {
+        requestScope.launch {
+            val result = keepRepository.addItem(item.listName, item.text)
+            if (isDestroyed) return@launch
+
+            if (result.isSuccess) {
+                Toast.makeText(
+                    this@CalendarQuickAddActivity,
+                    "✓ Added to \"${item.listName}\"",
+                    Toast.LENGTH_SHORT
+                ).show()
+                finish()
+            } else {
+                val message = result.exceptionOrNull()
+                    ?.let { KeepFailureMapper.messageFor(it) }
+                    ?: KeepFailureMapper.messageFor(KeepFailureCategory.SERVER)
+                Log.e("CalendarQuickAdd", "Keep submission failed: $message")
+                showError("✗ $message")
+            }
+        }
     }
 
     private fun openPreviewDayInCalendarApp() {

@@ -12,17 +12,6 @@
             android:targetClass="nl.freshlytyped.keepquickadd.CalendarQuickAddShortcutActivity" />
     </shortcut>
     <shortcut
-        android:shortcutId="quick_add"
-        android:enabled="true"
-        android:icon="@mipmap/ic_launcher"
-        android:shortcutShortLabel="@string/shortcut_short_label"
-        android:shortcutLongLabel="@string/shortcut_long_label">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="nl.freshlytyped.keepquickadd.debug"
-            android:targetClass="nl.freshlytyped.keepquickadd.QuickAddShortcutActivity" />
-    </shortcut>
-    <shortcut
         android:shortcutId="settings"
         android:enabled="true"
         android:icon="@drawable/ic_settings"
