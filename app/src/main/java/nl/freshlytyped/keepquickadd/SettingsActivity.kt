@@ -65,12 +65,16 @@ class SettingsActivity : AppCompatActivity() {
         applyCalendarCheckboxAccent()
         requestCalendarPermissionsIfNeeded()
 
-        binding.btnSaveUrl.setOnClickListener { saveSettings() }
     }
 
     override fun onSupportNavigateUp(): Boolean {
         finish()
         return true
+    }
+
+    override fun onStop() {
+        saveSettings()
+        super.onStop()
     }
 
     // --- List inputs ---
@@ -211,33 +215,15 @@ class SettingsActivity : AppCompatActivity() {
             .plus(calendarCheckboxes.filterValues { !it.isChecked }.keys)
 
         if (AppFeatures.keepEnabled) {
-            val pub = binding.etPublishKey.text.toString().trim()
-            val sub = binding.etSubscribeKey.text.toString().trim()
-            val api = binding.etApiKey.text.toString().trim()
-            val channel = binding.etChannel.text.toString().trim()
+            settings.publishKey = binding.etPublishKey.text.toString().trim()
+            settings.subscribeKey = binding.etSubscribeKey.text.toString().trim()
+            settings.apiKey = binding.etApiKey.text.toString().trim()
+            settings.channel = binding.etChannel.text.toString().trim()
                 .ifBlank { AppSettings.DEFAULT_CHANNEL }
-
-            if (pub.isEmpty() || sub.isEmpty()) {
-                Toast.makeText(this, "Publish + Subscribe keys are required", Toast.LENGTH_SHORT).show()
-                return
-            }
-
-            val lists = collectListNames()
-            if (lists.firstOrNull().isNullOrBlank()) {
-                Toast.makeText(this, "First list name is required", Toast.LENGTH_SHORT).show()
-                return
-            }
-
-            settings.publishKey = pub
-            settings.subscribeKey = sub
-            settings.apiKey = api
-            settings.channel = channel
-            settings.saveLists(lists)
+            settings.saveLists(collectListNames())
         }
 
         settings.hiddenCalendarIds = hiddenCalendarIds
         settings.hideCalendarSettingsButton = binding.cbHideCalendarSettingsButton.isChecked
-        Toast.makeText(this, "Settings saved", Toast.LENGTH_SHORT).show()
-        finish()
     }
 }
