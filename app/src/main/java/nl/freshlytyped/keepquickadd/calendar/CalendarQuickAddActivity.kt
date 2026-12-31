@@ -321,7 +321,7 @@ class CalendarQuickAddActivity : AppCompatActivity() {
         }
 
         AlertDialog.Builder(this)
-            .setMessage("Discard this event?")
+            .setMessage("Discard draft?")
             .setPositiveButton("Discard") { _, _ -> onDiscard() }
             .setNegativeButton("Cancel") { _, _ -> restoreInputFocus() }
             .setOnCancelListener { restoreInputFocus() }
