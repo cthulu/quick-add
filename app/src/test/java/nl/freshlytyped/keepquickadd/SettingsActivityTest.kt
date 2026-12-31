@@ -3,6 +3,7 @@ package nl.freshlytyped.keepquickadd
 import android.content.Context
 import android.widget.EditText
 import androidx.test.core.app.ApplicationProvider
+import com.google.android.material.appbar.MaterialToolbar
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,6 +30,14 @@ class SettingsActivityTest {
     fun tearDown() {
         context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
             .edit().clear().commit()
+    }
+
+    @Test
+    fun `settings shows QuickAdd header`() {
+        val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
+        val toolbar = controller.get().findViewById<MaterialToolbar>(R.id.settingsToolbar)
+
+        assertEquals("QuickAdd", toolbar.title.toString())
     }
 
     @Test
