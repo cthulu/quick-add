@@ -24,32 +24,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="@string/onboarding_open_step_label_one"
-            android:textColor="@color/primary_dark"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/onboarding_open_step_one"
-            android:textColor="@color/on_surface"
-            android:textSize="16sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/onboarding_open_step_label_two"
-            android:textColor="@color/primary_dark"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:gravity="center"
             android:text="@string/onboarding_open_step_two"
             android:textColor="@color/on_surface"
             android:textSize="16sp" />
@@ -62,6 +37,15 @@
             android:contentDescription="@string/onboarding_open_preview_description"
             android:scaleType="fitCenter"
             android:src="@drawable/onboarding_quick_add_preview" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="@string/onboarding_open_hint"
+            android:textColor="@color/on_surface"
+            android:textSize="14sp" />
     </LinearLayout>
 
 </ScrollView>

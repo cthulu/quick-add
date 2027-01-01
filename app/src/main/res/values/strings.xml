@@ -22,10 +22,8 @@
     <string name="onboarding_welcome_description">Add items and events in a couple of taps, without leaving your flow.</string>
     <string name="onboarding_welcome_feature">Natural-language dates. Instant results.</string>
     <string name="onboarding_open_title">Add your first event</string>
-    <string name="onboarding_open_step_label_one">STEP 1</string>
-    <string name="onboarding_open_step_one">Open the app, or use the Quick Add shortcut.</string>
-    <string name="onboarding_open_step_label_two">STEP 2</string>
     <string name="onboarding_open_step_two">Type your event. Quick Add highlights the date and time it recognizes.</string>
+    <string name="onboarding_open_hint">Hint: you can also use the Quick Add app shortcut.</string>
     <string name="onboarding_open_preview_description">Quick Add popup above the keyboard with the recognized date and time highlighted</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
