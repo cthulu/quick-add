@@ -11,24 +11,24 @@
         android:strokeColor="#333333"
         android:strokeWidth="1.5"
         android:strokeLineJoin="round"
-        android:pathData="M36,24 L72,24 L78,30 a4,4 0 0 1,4 4 L78,84 a4,4 0 0 1,-4 4 L34,88 a4,4 0 0 1,-4 -4 L30,34 a4,4 0 0 1,4 -4 Z"/>
+        android:pathData="M34,24 L74,24 a4,4 0 0 1,4,4 L78,80 a4,4 0 0 1,-4,4 L34,84 a4,4 0 0 1,-4,-4 L30,80 L30,28 a4,4 0 0 1,4,-4 Z"/>
 
     <!-- Top blue header bar -->
     <path
         android:fillColor="#1A73E8"
-        android:pathData="M36,24 L72,24 L78,30 L78,42 L30,42 L30,30 Z"/>
+        android:pathData="M30,42 L30,28 a4,4 0 0 1,4,-4 L74,24 a4,4 0 0 1,4,4 L78,42 Z"/>
 
     <!-- Binding rings -->
     <path
         android:fillColor="#FFFFFF"
         android:strokeColor="#333333"
         android:strokeWidth="2"
-        android:pathData="M46,33 a5,5 0 1 0,10 0 a5,5 0 1 0,-10 0"/>
+        android:pathData="M39,33 a4,4 0 1 0,8 0 a4,4 0 1 0,-8 0"/>
     <path
         android:fillColor="#FFFFFF"
         android:strokeColor="#333333"
         android:strokeWidth="2"
-        android:pathData="M62,33 a5,5 0 1 0,10 0 a5,5 0 1 0,-10 0"/>
+        android:pathData="M61,33 a4,4 0 1 0,8 0 a4,4 0 1 0,-8 0"/>
 
     <!-- Horizontal separator line below header -->
     <path
@@ -37,16 +37,23 @@
         android:strokeLineCap="round"
         android:pathData="M32,46 L76,46"/>
 
-    <!-- Highlighted current date circle with plus sign -->
+    <!-- Event lines -->
+    <path
+        android:strokeColor="#E0E0E0"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M34,54 L58,54 M34,64 L50,64"/>
+
+    <!-- Clock badge -->
     <path
         android:fillColor="#1A73E8"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="3.5"
-        android:pathData="M54,67 a14,14 0 1 0,28 0 a14,14 0 1 0,-28 0"/>
-
+        android:strokeWidth="3"
+        android:pathData="M54,70 a12,12 0 1 0,24 0 a12,12 0 1 0,-24 0"/>
     <path
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="3.5"
+        android:strokeWidth="2.5"
         android:strokeLineCap="round"
-        android:pathData="M68,60 L68,74 M61,67 L75,67"/>
+        android:strokeLineJoin="round"
+        android:pathData="M66,64 L66,70 L71,73"/>
 </vector>

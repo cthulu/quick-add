@@ -4,60 +4,46 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    
-    <!-- Notepad/list icon -->
-    <group>
-        <!-- Paper background -->
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M30,24 L78,24 L78,84 L30,84 Z"/>
-        
-        <!-- Folded corner -->
-        <path
-            android:fillColor="#E0E0E0"
-            android:pathData="M66,24 L78,24 L78,36 Z"/>
-        
-        <!-- List lines -->
-        <path
-            android:strokeColor="#333333"
-            android:strokeWidth="3"
-            android:strokeLineCap="round"
-            android:pathData="M38,42 L70,42"/>
-        <path
-            android:strokeColor="#333333"
-            android:strokeWidth="3"
-            android:strokeLineCap="round"
-            android:pathData="M38,54 L70,54"/>
-        <path
-            android:strokeColor="#333333"
-            android:strokeWidth="3"
-            android:strokeLineCap="round"
-            android:pathData="M38,66 L58,66"/>
-        
-        <!-- Checkmarks -->
-        <path
-            android:strokeColor="#1A73E8"
-            android:strokeWidth="3"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M33,41 L35,43 L39,39"/>
-        <path
-            android:strokeColor="#1A73E8"
-            android:strokeWidth="3"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M33,53 L35,55 L39,51"/>
-    </group>
-    
+
+    <!-- List rows -->
+    <path
+        android:strokeColor="#333333"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M38,28 L70,28 M38,38 L70,38 M38,48 L62,48"/>
+
+    <!-- Checkmarks -->
+    <path
+        android:strokeColor="#1A73E8"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M28,27 L30,30 L34,24 M28,37 L30,40 L34,34"/>
+
+    <!-- Input pill -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#333333"
+        android:strokeWidth="1.5"
+        android:strokeLineJoin="round"
+        android:pathData="M31,56 L77,56 a9,9 0 0 1,9,9 L86,65 a9,9 0 0 1,-9,9 L31,74 a9,9 0 0 1,-9,-9 L22,65 a9,9 0 0 1,9,-9 Z"/>
+
+    <!-- Typed text hint -->
+    <path
+        android:strokeColor="#9E9E9E"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M30,65 L58,65"/>
+
     <!-- Plus button circle -->
     <path
         android:fillColor="#1A73E8"
-        android:pathData="M72,72 m-14,0 a14,14 0,1 1,28 0 a14,14 0,1 1,-28 0"/>
-    
+        android:pathData="M72,65 m-7,0 a7,7 0 1 1,14 0 a7,7 0 1 1,-14 0"/>
+
     <!-- Plus sign -->
     <path
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="3"
+        android:strokeWidth="2.5"
         android:strokeLineCap="round"
-        android:pathData="M72,66 L72,78 M66,72 L78,72"/>
+        android:pathData="M72,62 L72,68 M69,65 L75,65"/>
 </vector>
