@@ -169,4 +169,16 @@ class AppSettingsTest {
 
         assertTrue(AppSettings(context).hideCalendarSettingsButton)
     }
+
+    @Test
+    fun `onboarding is incomplete by default`() {
+        assertFalse(settings.onboardingCompleted)
+    }
+
+    @Test
+    fun `onboarding completion persists across settings instances`() {
+        settings.onboardingCompleted = true
+
+        assertTrue(AppSettings(context).onboardingCompleted)
+    }
 }

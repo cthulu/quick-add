@@ -1,11 +1,13 @@
 package nl.freshlytyped.keepquickadd
 
 import android.content.Context
+import android.widget.Button
 import android.widget.EditText
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.appbar.MaterialToolbar
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -13,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsActivityTest {
@@ -38,6 +41,18 @@ class SettingsActivityTest {
         val toolbar = controller.get().findViewById<MaterialToolbar>(R.id.settingsToolbar)
 
         assertEquals("QuickAdd", toolbar.title.toString())
+    }
+
+    @Test
+    fun `show onboarding again launches a replay without opening quick add`() {
+        val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
+        val activity = controller.get()
+
+        activity.findViewById<Button>(R.id.btnShowOnboarding).performClick()
+
+        val intent = shadowOf(activity).nextStartedActivity
+        assertEquals(OnboardingActivity::class.java.name, intent.component?.className)
+        assertFalse(intent.getBooleanExtra(OnboardingActivity.EXTRA_OPEN_QUICK_ADD, true))
     }
 
     @Test

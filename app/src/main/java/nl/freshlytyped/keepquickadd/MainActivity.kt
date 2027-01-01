@@ -9,7 +9,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        startActivity(Intent(this, CalendarQuickAddActivity::class.java))
+        if (AppSettings(this).onboardingCompleted) {
+            startActivity(Intent(this, CalendarQuickAddActivity::class.java))
+        } else {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+        }
         finish()
     }
 }

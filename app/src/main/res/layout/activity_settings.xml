@@ -31,6 +31,32 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_onboarding_title"
+            android:textColor="@color/on_surface"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:text="@string/settings_onboarding_description"
+            android:textColor="@color/on_surface_secondary"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnShowOnboarding"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:backgroundTint="@color/surface_variant"
+            android:text="@string/settings_show_onboarding"
+            android:textColor="@color/on_surface" />
+
         <LinearLayout
             android:id="@+id/keepSettingsSection"
             android:layout_width="match_parent"

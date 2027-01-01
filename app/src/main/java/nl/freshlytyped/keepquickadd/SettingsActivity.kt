@@ -1,5 +1,6 @@
 package nl.freshlytyped.keepquickadd
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -47,6 +48,14 @@ class SettingsActivity : AppCompatActivity() {
 
         settings = AppSettings(this)
         calendarRepository = CalendarRepository(this)
+        binding.btnShowOnboarding.setOnClickListener {
+            startActivity(
+                Intent(this, OnboardingActivity::class.java).putExtra(
+                    OnboardingActivity.EXTRA_OPEN_QUICK_ADD,
+                    false
+                )
+            )
+        }
 
         if (AppFeatures.keepEnabled) {
             repository = KeepRepository(this)
