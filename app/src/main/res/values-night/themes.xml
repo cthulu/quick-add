@@ -3,6 +3,7 @@
     <style name="Theme.KeepQuickAdd" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryContainer">@color/surface_variant</item>
+        <item name="colorOnPrimaryContainer">@color/on_surface</item>
         <item name="colorOnPrimary">@color/black</item>
         <item name="android:windowBackground">@color/surface</item>
         <item name="android:textColorPrimary">@color/on_surface</item>

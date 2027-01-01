@@ -6,6 +6,9 @@
     <color name="on_surface_secondary">#9E9E9E</color>
     <color name="surface_variant">#2C2C2E</color>
 
+    <!-- Brand containers (dark tones) -->
+    <color name="primary_light">#4D4200</color>
+
     <!-- Semantic aliases (dark mode overrides) -->
     <color name="white">#EFEFEF</color>
     <color name="black">#1C1C1E</color>

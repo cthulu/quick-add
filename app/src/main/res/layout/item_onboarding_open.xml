@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
@@ -54,14 +55,21 @@
             android:textColor="@color/on_surface"
             android:textSize="16sp" />
 
-        <ImageView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:adjustViewBounds="true"
-            android:contentDescription="@string/onboarding_open_preview_description"
-            android:scaleType="fitCenter"
-            android:src="@drawable/onboarding_quick_add_preview" />
+            app:cardCornerRadius="12dp"
+            app:cardElevation="10dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/onboarding_open_preview_description"
+                android:scaleType="fitCenter"
+                android:src="@drawable/onboarding_quick_add_preview" />
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
 </ScrollView>
