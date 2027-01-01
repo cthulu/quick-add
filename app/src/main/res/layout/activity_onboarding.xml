@@ -34,6 +34,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:backgroundTint="@color/surface_variant"
+            android:maxLines="1"
             android:text="@string/onboarding_skip"
             android:textColor="@color/on_surface" />
 
@@ -47,6 +48,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:backgroundTint="@color/primary"
+            android:maxLines="1"
             android:text="@string/onboarding_next"
             android:textColor="@color/on_surface" />
     </LinearLayout>
