@@ -11,49 +11,49 @@
         android:strokeColor="#333333"
         android:strokeWidth="1.5"
         android:strokeLineJoin="round"
-        android:pathData="M34,24 L74,24 a4,4 0 0 1,4,4 L78,80 a4,4 0 0 1,-4,4 L34,84 a4,4 0 0 1,-4,-4 L30,80 L30,28 a4,4 0 0 1,4,-4 Z"/>
+        android:pathData="M40,32 L68,32 a3,3 0 0 1,3,3 L71,73 a3,3 0 0 1,-3,3 L40,76 a3,3 0 0 1,-3,-3 L37,35 a3,3 0 0 1,3,-3 Z"/>
 
     <!-- Top blue header bar -->
     <path
         android:fillColor="#1A73E8"
-        android:pathData="M30,42 L30,28 a4,4 0 0 1,4,-4 L74,24 a4,4 0 0 1,4,4 L78,42 Z"/>
+        android:pathData="M37,44 L37,35 a3,3 0 0 1,3,-3 L68,32 a3,3 0 0 1,3,3 L71,44 Z"/>
 
     <!-- Binding rings -->
     <path
         android:fillColor="#FFFFFF"
         android:strokeColor="#333333"
-        android:strokeWidth="2"
-        android:pathData="M39,33 a4,4 0 1 0,8 0 a4,4 0 1 0,-8 0"/>
+        android:strokeWidth="1.5"
+        android:pathData="M42,37.5 a3,3 0 1 0,6 0 a3,3 0 1 0,-6 0"/>
     <path
         android:fillColor="#FFFFFF"
         android:strokeColor="#333333"
-        android:strokeWidth="2"
-        android:pathData="M61,33 a4,4 0 1 0,8 0 a4,4 0 1 0,-8 0"/>
+        android:strokeWidth="1.5"
+        android:pathData="M60,37.5 a3,3 0 1 0,6 0 a3,3 0 1 0,-6 0"/>
 
     <!-- Horizontal separator line below header -->
     <path
         android:strokeColor="#CCCCCC"
         android:strokeWidth="1.5"
         android:strokeLineCap="round"
-        android:pathData="M32,46 L76,46"/>
+        android:pathData="M39,48 L69,48"/>
 
     <!-- Event lines -->
     <path
         android:strokeColor="#E0E0E0"
-        android:strokeWidth="3"
+        android:strokeWidth="2.5"
         android:strokeLineCap="round"
-        android:pathData="M34,54 L58,54 M34,64 L50,64"/>
+        android:pathData="M41,55 L60,55 M41,64 L49,64"/>
 
     <!-- Clock badge -->
     <path
         android:fillColor="#1A73E8"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="3"
-        android:pathData="M54,70 a12,12 0 1 0,24 0 a12,12 0 1 0,-24 0"/>
+        android:strokeWidth="2.5"
+        android:pathData="M55,65 a9,9 0 1 0,18 0 a9,9 0 1 0,-18 0"/>
     <path
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.5"
+        android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M66,64 L66,70 L71,73"/>
+        android:pathData="M64,59.5 L64,65 L67.5,66.5"/>
 </vector>
