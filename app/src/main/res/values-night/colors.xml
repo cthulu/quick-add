@@ -7,7 +7,7 @@
     <color name="surface_variant">#2C2C2E</color>
 
     <!-- Brand containers (dark tones) -->
-    <color name="primary_light">#4D4200</color>
+    <color name="primary_light">#1F4778</color>
 
     <!-- Semantic aliases (dark mode overrides) -->
     <color name="white">#EFEFEF</color>

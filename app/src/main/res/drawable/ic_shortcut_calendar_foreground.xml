@@ -5,14 +5,17 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Calendar body with rounded corners -->
+    <!-- Calendar body with rounded corners and thin outline -->
     <path
         android:fillColor="#FFFFFF"
+        android:strokeColor="#333333"
+        android:strokeWidth="1.5"
+        android:strokeLineJoin="round"
         android:pathData="M36,24 L72,24 L78,30 a4,4 0 0 1,4 4 L78,84 a4,4 0 0 1,-4 4 L34,88 a4,4 0 0 1,-4 -4 L30,34 a4,4 0 0 1,4 -4 Z"/>
 
-    <!-- Top yellow header bar -->
+    <!-- Top blue header bar -->
     <path
-        android:fillColor="#FBBC04"
+        android:fillColor="#1A73E8"
         android:pathData="M36,24 L72,24 L78,30 L78,42 L30,42 L30,30 Z"/>
 
     <!-- Binding rings -->
@@ -36,7 +39,7 @@
 
     <!-- Highlighted current date circle with plus sign -->
     <path
-        android:fillColor="#FBBC04"
+        android:fillColor="#1A73E8"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="3.5"
         android:pathData="M54,67 a14,14 0 1 0,28 0 a14,14 0 1 0,-28 0"/>

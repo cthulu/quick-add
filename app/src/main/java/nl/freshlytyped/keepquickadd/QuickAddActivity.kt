@@ -253,10 +253,10 @@ class QuickAddActivity : AppCompatActivity() {
         override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
             val view = super.getDropDownView(position, convertView, parent)
             val tv = view as? android.widget.TextView
-            // Highlight selected row with primary yellow, plain background for others
+            // Highlight selected row with primary blue, plain background for others
             if (position == selectedListIndex) {
-                tv?.setBackgroundColor(android.graphics.Color.parseColor("#FBBC04"))
-                tv?.setTextColor(android.graphics.Color.parseColor("#1F1F1F"))
+                tv?.setBackgroundColor(ContextCompat.getColor(this@QuickAddActivity, R.color.primary))
+                tv?.setTextColor(ContextCompat.getColor(this@QuickAddActivity, R.color.white))
             } else {
                 tv?.setBackgroundColor(android.graphics.Color.parseColor("#1F1F1F"))
                 tv?.setTextColor(android.graphics.Color.parseColor("#EFEFEF"))

@@ -36,13 +36,13 @@
         
         <!-- Checkmarks -->
         <path
-            android:strokeColor="#FBBC04"
+            android:strokeColor="#1A73E8"
             android:strokeWidth="3"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
             android:pathData="M33,41 L35,43 L39,39"/>
         <path
-            android:strokeColor="#FBBC04"
+            android:strokeColor="#1A73E8"
             android:strokeWidth="3"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
@@ -51,7 +51,7 @@
     
     <!-- Plus button circle -->
     <path
-        android:fillColor="#FBBC04"
+        android:fillColor="#1A73E8"
         android:pathData="M72,72 m-14,0 a14,14 0,1 1,28 0 a14,14 0,1 1,-28 0"/>
     
     <!-- Plus sign -->
