@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8FBFF"/>
+      <stop offset="1" stop-color="#E8F0FE"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-15%" width="120%" height="135%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#174EA6" flood-opacity=".15"/>
+    </filter>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <circle cx="1010" cy="120" r="220" fill="#1A73E8" opacity=".08"/>
+  <circle cx="35" cy="1880" r="210" fill="#1A73E8" opacity=".07"/>
+  <rect x="76" y="100" width="74" height="12" rx="6" fill="#1A73E8"/>
+  <text x="76" y="220" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="700" fill="#1C1B1F">Know what’s coming up</text>
+  <text x="76" y="300" font-family="Arial, Helvetica, sans-serif" font-size="36" fill="#49454F">Type an event and check the day in one place.</text>
+  <g filter="url(#shadow)">
+    <rect x="48" y="730" width="984" height="340" rx="40" fill="#FFFFFF" stroke="#D6E2F3" stroke-width="2"/>
+  </g>
+  <text x="86" y="782" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" fill="#8A8A8A">Wednesday, Dec 30</text>
+  <circle cx="95" cy="842" r="10" fill="#1A73E8"/>
+  <text x="124" y="855" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700" fill="#8A8A8A">15:00 – 16:00</text>
+  <text x="352" y="855" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#1C1B1F">Team sync</text>
+  <text x="86" y="1004" font-family="Arial, Helvetica, sans-serif" font-size="36" fill="#1C1B1F">Coffee with Sam</text>
+  <rect x="370" y="964" width="310" height="58" rx="14" fill="#D2E3FC"/>
+  <text x="382" y="1004" font-family="Arial, Helvetica, sans-serif" font-size="36" fill="#174EA6">tomorrow at 4pm</text>
+  <g transform="translate(850 964)" fill="#1A73E8">
+    <circle cx="27" cy="27" r="10"/>
+    <path d="M22 0h10l2 8a22 22 0 0 1 5 2l7-4 7 7-4 7a22 22 0 0 1 2 5l8 2v10l-8 2a22 22 0 0 1-2 5l4 7-7 7-7-4a22 22 0 0 1-5 2l-2 8H22l-2-8a22 22 0 0 1-5-2l-7 4-7-7 4-7a22 22 0 0 1-2-5L-5 37V27l8-2a22 22 0 0 1 2-5l-4-7 7-7 7 4a22 22 0 0 1 5-2z" transform="translate(5 0) scale(.8)"/>
+    <circle cx="27" cy="27" r="7" fill="#FFFFFF"/>
+  </g>
+  <circle cx="955" cy="990" r="48" fill="#1A73E8"/>
+  <path d="M931 969l61 21-61 21 9-21z" fill="#FFFFFF"/>
+  <path d="M940 990h19" stroke="#1A73E8" stroke-width="4"/>
+  <path d="M76 1210h928" stroke="#D2DCEB" stroke-width="2"/>
+  <circle cx="103" cy="1310" r="18" fill="#1A73E8"/>
+  <text x="145" y="1322" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#1C1B1F">Natural language dates</text>
+  <text x="145" y="1376" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#49454F">See recognized timing and nearby events.</text>
+  <text x="76" y="1780" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#5F6368">Quick Add for Calendar</text>
+</svg>

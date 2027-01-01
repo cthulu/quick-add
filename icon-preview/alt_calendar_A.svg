@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
+  <clipPath id="m"><rect x="18" y="18" width="72" height="72" rx="15" ry="15"/></clipPath>
+  <g clip-path="url(#m)">
+    <rect x="0" y="0" width="108" height="108" fill="#E8F0FE"/>
+    <path fill="#FFFFFF" stroke="#333333" stroke-width="1.5" stroke-linejoin="round" d="M34,24 L74,24 a4,4 0 0 1,4,4 L78,80 a4,4 0 0 1,-4,4 L34,84 a4,4 0 0 1,-4,-4 L30,80 L30,28 a4,4 0 0 1,4,-4 Z"/>
+    <path fill="#1A73E8" d="M30,42 L30,28 a4,4 0 0 1,4,-4 L74,24 a4,4 0 0 1,4,4 L78,42 Z"/>
+    <path fill="#FFFFFF" stroke="#333333" stroke-width="2" d="M39,33 a4,4 0 1 0,8 0 a4,4 0 1 0,-8 0"/>
+    <path fill="#FFFFFF" stroke="#333333" stroke-width="2" d="M61,33 a4,4 0 1 0,8 0 a4,4 0 1 0,-8 0"/>
+    <path fill="#E0E0E0" d="M35,52 a3,3 0 1 0,6 0 a3,3 0 1 0,-6 0 M51,52 a3,3 0 1 0,6 0 a3,3 0 1 0,-6 0 M67,52 a3,3 0 1 0,6 0 a3,3 0 1 0,-6 0 M35,66 a3,3 0 1 0,6 0 a3,3 0 1 0,-6 0 M35,78 a3,3 0 1 0,6 0 a3,3 0 1 0,-6 0 M51,78 a3,3 0 1 0,6 0 a3,3 0 1 0,-6 0 M67,78 a3,3 0 1 0,6 0 a3,3 0 1 0,-6 0"/>
+    <path fill="#1A73E8" d="M55,68 a7,7 0 1 0,14 0 a7,7 0 1 0,-14 0"/>
+    <path stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" d="M62,62 L62,74 M56,68 L68,68"/>
+  </g>
+</svg>
