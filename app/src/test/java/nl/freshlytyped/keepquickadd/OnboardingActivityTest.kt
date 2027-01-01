@@ -3,15 +3,12 @@ package nl.freshlytyped.keepquickadd
 import android.content.Context
 import android.content.Intent
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import androidx.viewpager2.widget.ViewPager2
 import nl.freshlytyped.keepquickadd.calendar.CalendarQuickAddActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -41,14 +38,14 @@ class OnboardingActivityTest {
     }
 
     @Test
-    fun `onboarding shows three pages and animated indicators`() {
+    fun `onboarding shows two pages and animated indicators`() {
         val activity = Robolectric.buildActivity(OnboardingActivity::class.java).setup().get()
 
         val pager = activity.findViewById<ViewPager2>(R.id.onboardingPager)
         val indicators = activity.findViewById<LinearLayout>(R.id.onboardingIndicators)
 
-        assertEquals(3, pager.adapter?.itemCount)
-        assertEquals(3, indicators.childCount)
+        assertEquals(2, pager.adapter?.itemCount)
+        assertEquals(2, indicators.childCount)
         assertEquals(
             activity.getString(R.string.onboarding_next),
             activity.findViewById<Button>(R.id.onboardingNext).text.toString()
@@ -58,7 +55,8 @@ class OnboardingActivityTest {
     @Test
     fun `get started completes onboarding and opens quick add`() {
         val activity = Robolectric.buildActivity(OnboardingActivity::class.java).setup().get()
-        activity.findViewById<ViewPager2>(R.id.onboardingPager).setCurrentItem(2, false)
+        activity.findViewById<ViewPager2>(R.id.onboardingPager).setCurrentItem(1, false)
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
 
         activity.findViewById<Button>(R.id.onboardingNext).performClick()
 
@@ -83,27 +81,5 @@ class OnboardingActivityTest {
         assertTrue(AppSettings(context).onboardingCompleted)
         assertTrue(activity.isFinishing)
         assertNull(shadowOf(activity).nextStartedActivity)
-    }
-
-    @Test
-    fun `demo input recognizes the date and time`() {
-        val activity = Robolectric.buildActivity(OnboardingActivity::class.java).setup().get()
-        activity.findViewById<ViewPager2>(R.id.onboardingPager).setCurrentItem(2, false)
-        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
-
-        val input = activity.findViewById<EditText>(R.id.etOnboardingDemoInput)
-        assertNotNull(input)
-        input.setText("Lunch tomorrow at 3pm")
-
-        val summary = activity.findViewById<TextView>(R.id.tvOnboardingDemoSummary)
-        val deadline = System.currentTimeMillis() + 5_000
-        while (System.currentTimeMillis() < deadline) {
-            ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
-            if (summary.text.toString().contains("Tomorrow")) break
-            Thread.sleep(25)
-        }
-
-        assertTrue(summary.text.toString(), summary.text.toString().contains("Tomorrow"))
-        assertTrue(summary.text.toString(), summary.text.toString().contains("3:00"))
     }
 }

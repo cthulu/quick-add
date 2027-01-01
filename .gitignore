@@ -5,6 +5,7 @@ app/personal/
 
 # Gradle
 .gradle/
+.kotlin/
 local.properties
 release.keystore
 
